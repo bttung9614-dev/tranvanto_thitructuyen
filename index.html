@@ -601,7 +601,7 @@
     if (!a || !state.soundEnabled) return;
     // chỉ phát khi đang ở màn làm bài (học sinh)
     if (!(state.role === 'player' && getRoomMeta().status === 'playing')) return;
-    a.volume = 0.35;
+    a.volume = 0.25;
     const p = a.play();
     if (p && typeof p.catch === 'function') p.catch(() => {});
   }
