@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Khởi động - Tích Vô Hướng Của Hai Vectơ</title>
+  <title>Khởi động - Đội nào nhanh hơn?</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -437,6 +437,7 @@
   </div>
 </div>
 
+<audio id="bg-music" src="Sound_Background.wav" loop preload="auto"></audio>
 <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
 <script type="module">
@@ -570,6 +571,26 @@
   }
 
   function triggerMcCardFlash(teamId, type) { state.teamFlashStatus[teamId] = { type, expiresAt: Date.now() + 950 }; }
+
+  function startBgMusic() {
+    const a = document.getElementById('bg-music');
+    if (!a || !state.soundEnabled) return;
+    // chỉ phát khi đang ở màn làm bài (học sinh)
+    if (!(state.role === 'player' && getRoomMeta().status === 'playing')) return;
+    a.volume = 0.35;
+    const p = a.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+  function stopBgMusic() {
+    const a = document.getElementById('bg-music');
+    if (!a) return;
+    try { a.pause(); a.currentTime = 0; } catch (_) {}
+  }
+  function syncBgMusic() {
+    const room = getRoomMeta();
+    const shouldPlay = state.soundEnabled && state.role === 'player' && room.status === 'playing';
+    if (shouldPlay) startBgMusic(); else stopBgMusic();
+  }
 
   function showToast(message, type="info") {
     const container = document.getElementById("toast-container"); const el = document.createElement("div");
@@ -847,6 +868,7 @@
     if (!state.room) { updateConnectionBadge(); return; }
     updateConnectionBadge();
     const room = getRoomMeta();
+    syncBgMusic();
     const teams = getOrderedTeamsList();
 
     // detect answer updates for MC flash/sound
@@ -1267,7 +1289,7 @@
 
   window.app = {
     toggleTheme() { const cur = document.documentElement.getAttribute("data-theme") || "light"; applyTheme(cur === "dark" ? "light" : "dark"); },
-    toggleSound() { ensureAudioContext(); state.soundEnabled = !state.soundEnabled; document.getElementById("sound-icon").className = state.soundEnabled ? "fa-solid fa-volume-high text-sm" : "fa-solid fa-volume-xmark text-sm"; if (state.soundEnabled) playSound("correct"); showToast(state.soundEnabled?"Đã bật âm thanh":"Đã tắt âm thanh","info"); },
+    toggleSound() { ensureAudioContext(); state.soundEnabled = !state.soundEnabled; document.getElementById("sound-icon").className = state.soundEnabled ? "fa-solid fa-volume-high text-sm" : "fa-solid fa-volume-xmark text-sm"; if (state.soundEnabled) { playSound("correct"); syncBgMusic(); } else { stopBgMusic(); } showToast(state.soundEnabled?"Đã bật âm thanh":"Đã tắt âm thanh","info"); },
 
     async applyRoomCode() {
       const input = document.getElementById("room-code-input");
@@ -1571,7 +1593,7 @@
 
     resetGame() {
       showConfirmModal("Reset phòng thi?", "Xóa điểm/trạng thái của phòng hiện tại và tạo lại 8 đội mặc định. (Lịch sử đã lưu không bị xóa)", async () => {
-        stopBotSimulation(); stopSyncedTimer(); state.isAnsweringLocked=false; lastRenderedQuestionIndex=-1; state.prevTeamSnapshots={}; state.teamFlashStatus={};
+        stopBotSimulation(); stopSyncedTimer(); stopBgMusic(); state.isAnsweringLocked=false; lastRenderedQuestionIndex=-1; state.prevTeamSnapshots={}; state.teamFlashStatus={};
         await resetRoomFull();
         showToast("Đã reset phòng thi!", "info");
       });
