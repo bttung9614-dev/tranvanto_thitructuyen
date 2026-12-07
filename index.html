@@ -16,20 +16,20 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root{
-      --bg:#f5f7fb; --bg2:#eef2f8; --surface:#ffffff; --surface2:#f8fafc; --ink:#111827; --muted:#667085; --line:#e5e7eb;
-      --brand:#2563eb; --brand-ink:#ffffff; --brand-soft:#e8f0ff; --accent:#0ea5a6; --ok:#16a34a; --bad:#dc2626; --warn:#d97706;
-      --shadow:0 10px 30px rgba(15,23,42,.06);
+      --bg:#f4f7fb; --bg2:#edf2f7; --surface:#ffffff; --surface2:#f7f9fc; --ink:#111827; --muted:#475569; --line:#dbe3ee;
+      --brand:#2563eb; --brand-ink:#ffffff; --brand-soft:#eaf2ff; --accent:#0ea5a6; --ok:#15803d; --bad:#dc2626; --warn:#b45309;
+      --shadow:0 8px 24px rgba(15,23,42,.06);
     }
     html[data-theme="dark"]{
-      --bg:#0b1220; --bg2:#0f172a; --surface:#121a2b; --surface2:#172033; --ink:#e5eefb; --muted:#9aa8bf; --line:#24324a;
-      --brand:#4f8cff; --brand-ink:#08111f; --brand-soft:#16233a; --accent:#2dd4bf; --ok:#34d399; --bad:#f87171; --warn:#fbbf24;
-      --shadow:0 10px 30px rgba(0,0,0,.28);
+      --bg:#0b1220; --bg2:#111a2e; --surface:#141d2f; --surface2:#1a2540; --ink:#f5f8ff; --muted:#c3d0e2; --line:#2a3852;
+      --brand:#60a5fa; --brand-ink:#08111f; --brand-soft:#17243d; --accent:#2dd4bf; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
     }
-    html,body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
-    body{background-image:radial-gradient(1200px 500px at 10% -10%, rgba(37,99,235,.10), transparent 60%), radial-gradient(900px 400px at 90% 0%, rgba(14,165,166,.10), transparent 60%);}
-    html[data-theme="dark"] body{background-image:radial-gradient(1200px 500px at 10% -10%, rgba(79,140,255,.16), transparent 60%), radial-gradient(900px 400px at 90% 0%, rgba(45,212,191,.10), transparent 60%);}
+    html,body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg)!important;color:var(--ink)!important;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+    body{background-image:radial-gradient(1200px 500px at 10% -10%, rgba(37,99,235,.10), transparent 60%), radial-gradient(900px 400px at 90% 0%, rgba(14,165,166,.08), transparent 60%);}
+    html[data-theme="dark"] body{background-image:radial-gradient(1200px 500px at 10% -10%, rgba(96,165,250,.14), transparent 60%), radial-gradient(900px 400px at 90% 0%, rgba(45,212,191,.08), transparent 60%);}
     h1,h2,h3,.font-display{font-family:'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:-0.02em;}
-    .glass-panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);}
+    .glass-panel{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;color:var(--ink)!important;}
     .btn-3d{transition:transform .08s ease, box-shadow .12s ease, background-color .15s ease, border-color .15s ease;}
     .btn-3d:active:not(:disabled){transform:translateY(1px);}
     @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.18)}50%{box-shadow:0 0 0 6px rgba(37,99,235,.05)}}
@@ -38,38 +38,67 @@
     @keyframes flashCardCorrect{0%{box-shadow:0 0 0 0 rgba(22,163,74,.28);border-color:var(--ok);background-color:rgba(22,163,74,.08)}100%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}
     @keyframes flashCardWrong{0%{box-shadow:0 0 0 0 rgba(220,38,38,.25);border-color:var(--bad);background-color:rgba(220,38,38,.08)}100%{box-shadow:0 0 0 14px rgba(220,38,38,0)}}
     .flash-correct{animation:flashCardCorrect .9s ease-out;} .flash-wrong{animation:flashCardWrong .9s ease-out;}
-    ::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9999px}
-    html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#334155}
+    ::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:#b8c5d8;border-radius:9999px}
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#3a4d6b}
     .katex{font-size:1.06em}
-    .soft-input{background:var(--surface);border:1px solid var(--line);color:var(--ink);}
-    .soft-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
-    /* ===== Theme contrast (fixed) ===== */
-    /* Base text color by theme */
-    html[data-theme="dark"] body { color:#eef4ff!important; }
-    html:not([data-theme="dark"]) body { color:#111827!important; }
+    .soft-input{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important;}
+    .soft-input:focus{outline:none;border-color:var(--brand)!important;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+    .app-header{background:color-mix(in srgb, var(--surface) 94%, transparent)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)!important;}
+    .brand-mark{background:linear-gradient(135deg,var(--brand),#0ea5a6)!important;color:#fff!important;}
+    .room-pill{background:var(--surface2)!important;border:1px solid var(--line)!important;color:var(--muted)!important;}
 
-    /* Default: content text that was authored as white becomes theme-ink */
-    html[data-theme="dark"] body .text-white{color:#eef4ff!important;}
-    html:not([data-theme="dark"]) body .text-white{color:#111827!important;}
+    /* ===== Base readable text ===== */
+    html[data-theme="light"] body, html[data-theme="light"] main, html[data-theme="light"] section, html[data-theme="light"] header,
+    html[data-theme="light"] .glass-panel, html[data-theme="light"] .app-header { color:#111827!important; }
+    html[data-theme="dark"] body, html[data-theme="dark"] main, html[data-theme="dark"] section, html[data-theme="dark"] header,
+    html[data-theme="dark"] .glass-panel, html[data-theme="dark"] .app-header { color:#f5f8ff!important; }
+
+    /* Content text that was authored as white -> theme text (but not on colored buttons/badges) */
+    html[data-theme="light"] .glass-panel .text-white,
+    html[data-theme="light"] .app-header .text-white,
+    html[data-theme="light"] main .text-white,
+    html[data-theme="light"] section .text-white,
+    html[data-theme="light"] #modal-confirm .text-white,
+    html[data-theme="light"] #modal-qr .text-white,
+    html[data-theme="light"] #modal-cloud-config .text-white,
+    html[data-theme="light"] #modal-mc-pin .text-white,
+    html[data-theme="light"] #modal-import .text-white,
+    html[data-theme="light"] #modal-answer-detail .text-white { color:#111827!important; }
+
+    html[data-theme="dark"] .glass-panel .text-white,
+    html[data-theme="dark"] .app-header .text-white,
+    html[data-theme="dark"] main .text-white,
+    html[data-theme="dark"] section .text-white,
+    html[data-theme="dark"] #modal-confirm .text-white,
+    html[data-theme="dark"] #modal-qr .text-white,
+    html[data-theme="dark"] #modal-cloud-config .text-white,
+    html[data-theme="dark"] #modal-mc-pin .text-white,
+    html[data-theme="dark"] #modal-import .text-white,
+    html[data-theme="dark"] #modal-answer-detail .text-white { color:#f5f8ff!important; }
 
     /* Muted text */
-    html:not([data-theme="dark"]) body .text-slate-300,
-    html:not([data-theme="dark"]) body .text-slate-400,
-    html:not([data-theme="dark"]) body .text-slate-200{color:#4b5563!important;}
-    html[data-theme="dark"] body .text-slate-300,
-    html[data-theme="dark"] body .text-slate-400,
-    html[data-theme="dark"] body .text-slate-200{color:#c5d3e6!important;}
-    html:not([data-theme="dark"]) body .text-slate-500,
-    html:not([data-theme="dark"]) body .text-slate-600{color:#64748b!important;}
-    html[data-theme="dark"] body .text-slate-500,
-    html[data-theme="dark"] body .text-slate-600{color:#9fb0c9!important;}
+    html[data-theme="light"] .text-slate-200,
+    html[data-theme="light"] .text-slate-300,
+    html[data-theme="light"] .text-slate-400 { color:#475569!important; }
+    html[data-theme="dark"] .text-slate-200,
+    html[data-theme="dark"] .text-slate-300,
+    html[data-theme="dark"] .text-slate-400 { color:#c7d5e8!important; }
+    html[data-theme="light"] .text-slate-500,
+    html[data-theme="light"] .text-slate-600 { color:#64748b!important; }
+    html[data-theme="dark"] .text-slate-500,
+    html[data-theme="dark"] .text-slate-600 { color:#a7b8cf!important; }
 
-    /* Accent text */
-    body .text-amber-300, body .text-amber-400{color:var(--brand)!important;}
+    /* Accent/status text */
+    body .text-amber-300, body .text-amber-400{color:#1d4ed8!important;}
+    html[data-theme="dark"] body .text-amber-300, html[data-theme="dark"] body .text-amber-400{color:#93c5fd!important;}
+    body .text-emerald-300, body .text-emerald-400{color:#15803d!important;}
+    html[data-theme="dark"] body .text-emerald-300, html[data-theme="dark"] body .text-emerald-400{color:#86efac!important;}
+    body .text-rose-300, body .text-rose-400{color:#dc2626!important;}
+    html[data-theme="dark"] body .text-rose-300, html[data-theme="dark"] body .text-rose-400{color:#fca5a5!important;}
     body .text-indigo-300, body .text-indigo-200{color:#4f46e5!important;}
-    html[data-theme="dark"] body .text-indigo-300, html[data-theme="dark"] body .text-indigo-200{color:#a5b4fc!important;}
-    body .text-emerald-300, body .text-emerald-400{color:var(--ok)!important;}
-    body .text-rose-300, body .text-rose-400{color:var(--bad)!important;}
+    html[data-theme="dark"] body .text-indigo-300, html[data-theme="dark"] body .text-indigo-200{color:#c7d2fe!important;}
+    body .text-sky-300, body .text-sky-400{color:#0369a1!important;}
+    html[data-theme="dark"] body .text-sky-300, html[data-theme="dark"] body .text-sky-400{color:#7dd3fc!important;}
     body .text-transparent.bg-clip-text{background:none!important;-webkit-text-fill-color:var(--brand)!important;color:var(--brand)!important;}
 
     /* Surfaces / borders / inputs */
@@ -79,19 +108,18 @@
     body .bg-indigo-950\/30{background-color:var(--brand-soft)!important;}
     body input,body textarea,body select{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;}
     body input::placeholder,body textarea::placeholder{color:#94a3b8!important;}
-    html[data-theme="dark"] body input::placeholder,html[data-theme="dark"] body textarea::placeholder{color:#7b8aa3!important;}
+    html[data-theme="dark"] body input::placeholder,html[data-theme="dark"] body textarea::placeholder{color:#8fa1b8!important;}
     body .shadow-lg,body .shadow-xl,body .shadow{box-shadow:var(--shadow)!important;}
 
-    /* Buttons / colored surfaces: ALWAYS white text */
-    body .bg-indigo-600,body .bg-indigo-600:hover{background-color:var(--brand)!important;}
+    /* Colored buttons keep white text */
+    body .bg-indigo-600,body .hover\:bg-indigo-500:hover{background-color:#2563eb!important;}
     body .bg-sky-600{background-color:#0284c7!important;} body .hover\:bg-sky-500:hover{background-color:#0369a1!important;}
     body .bg-violet-600{background-color:#7c3aed!important;} body .hover\:bg-violet-500:hover{background-color:#6d28d9!important;}
     body .bg-emerald-600, body .bg-teal-600{background-color:#059669!important;} body .hover\:bg-emerald-500:hover, body .hover\:bg-teal-500:hover{background-color:#047857!important;}
     body .bg-rose-600{background-color:#dc2626!important;} body .hover\:bg-rose-500:hover{background-color:#b91c1c!important;}
-    body .bg-amber-600, body .bg-amber-500, body .bg-amber-400{background-color:var(--brand)!important;} body .hover\:bg-amber-500:hover, body .hover\:bg-amber-400:hover{background-color:#1d4ed8!important;}
-    html[data-theme="dark"] body .bg-indigo-600, html[data-theme="dark"] body .bg-amber-600, html[data-theme="dark"] body .bg-amber-500, html[data-theme="dark"] body .bg-amber-400{background-color:#3b82f6!important;}
+    body .bg-amber-600, body .bg-amber-500, body .bg-amber-400{background-color:#2563eb!important;} body .hover\:bg-amber-500:hover, body .hover\:bg-amber-400:hover{background-color:#1d4ed8!important;}
 
-    /* Force readable text ON colored elements (both themes) */
+    /* IMPORTANT: white text on colored elements (wins over theme remap) */
     body .bg-indigo-600, body .bg-indigo-600 *,
     body .bg-sky-600, body .bg-sky-600 *,
     body .bg-violet-600, body .bg-violet-600 *,
@@ -102,23 +130,19 @@
     body .bg-amber-500, body .bg-amber-500 *,
     body .bg-amber-400, body .bg-amber-400 *,
     body .brand-mark, body .brand-mark *,
-    body #lobby-my-team-badge, body #lobby-my-team-badge * { color:#fff!important; -webkit-text-fill-color:#fff!important; }
+    body [class*="bg-gradient-to-r"], body [class*="bg-gradient-to-r"] *,
+    body [class*="bg-gradient-to-br"], body [class*="bg-gradient-to-br"] *,
+    body #lobby-my-team-badge, body #lobby-my-team-badge * {
+      color:#ffffff!important; -webkit-text-fill-color:#ffffff!important;
+    }
 
-    /* But keep icons/text inside colored badges that use dark text intentionally */
-    body .text-slate-950{color:#0f172a!important;}
-    html[data-theme="dark"] body .text-slate-950{color:#0f172a!important;}
+    /* Exceptions: dark text badges that intentionally use slate-950 */
+    body .text-slate-950 { color:#0f172a!important; -webkit-text-fill-color:#0f172a!important; }
+    body .bg-amber-400 .text-slate-950, body .bg-amber-500 .text-slate-950 { color:#0f172a!important; -webkit-text-fill-color:#0f172a!important; }
 
-    /* Team avatar/gradient boxes keep white text */
-    body [class*="bg-gradient-to"] { color:#fff; }
-    body [class*="bg-gradient-to"] .text-white, body [class*="bg-gradient-to"].text-white { color:#fff!important; }
-
-    /* Quiz option letter badge hover */
-    .group:hover .group-hover\:text-slate-950{color:#fff!important;}
-    #quiz-options-list .text-amber-300{color:var(--brand)!important;}
-    /* Header */
-    .app-header{background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
-    .brand-mark{background:linear-gradient(135deg,var(--brand),#0ea5a6);color:#fff;}
-    .room-pill{background:var(--surface2);border:1px solid var(--line);color:var(--muted);}
+    /* Buttons that should look neutral */
+    html[data-theme="light"] .app-header button { color:#111827!important; }
+    html[data-theme="dark"] .app-header button { color:#f5f8ff!important; }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
