@@ -20,8 +20,10 @@
     .soft-input{background:var(--surface);border:1px solid var(--line);color:var(--ink);}
     .soft-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
     .option-card{background:var(--surface2);border:1px solid var(--line);transition:all .15s ease;}
-    .option-card.correct{border-color:var(--ok);background:rgba(21,128,61,.10);}
+    .option-card.correct{border-color:#16a34a!important;background:rgba(22,163,74,.10)!important;}
+    .option-card.wrong{border-color:#dc2626!important;background:rgba(220,38,38,.10)!important;}
     .option-card.dim{opacity:.45;}
+    .option-card.hoverable:hover{border-color:var(--brand);transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,.06);}
     .katex{font-size:1.1em;}
     .btn{transition:transform .08s ease, background-color .15s ease;}
     .btn:active{transform:translateY(1px);}
@@ -64,7 +66,7 @@
     <section class="panel rounded-3xl p-5 sm:p-8 space-y-6 min-h-[420px]">
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <span id="question-badge" class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold" style="background:rgba(37,99,235,.10);color:var(--brand);border:1px solid rgba(37,99,235,.18)">CÂU 1</span>
-        <span id="answer-state" class="text-sm font-semibold" style="color:var(--muted)">Chưa hiện đáp án</span>
+        <span id="answer-state" class="text-sm font-semibold" style="color:var(--muted)">Chưa chọn đáp án</span>
       </div>
 
       <div id="question-text" class="font-bold text-2xl sm:text-3xl leading-relaxed" style="color:var(--ink);line-height:1.5"></div>
@@ -83,7 +85,7 @@
         <button id="btn-next" class="btn px-4 py-3 rounded-xl font-semibold text-white" style="background:#2563eb"><span>Câu tiếp</span><i class="fa-solid fa-arrow-right ml-2"></i></button>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btn-toggle-answer" class="btn px-5 py-3 rounded-xl font-bold border" style="background:#ecfdf5;border-color:#a7f3d0;color:#166534"><i class="fa-solid fa-eye mr-2"></i>Hiện đáp án</button>
+        <button id="btn-toggle-answer" class="btn px-5 py-3 rounded-xl font-bold border" style="display:none;background:#fff7ed;border-color:#fed7aa;color:#c2410c"><i class="fa-solid fa-rotate-right mr-2"></i>Làm lại câu này</button>
       </div>
     </div>
 
@@ -109,7 +111,7 @@
 
     let questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
     let currentIndex = 0;
-    let showAnswer = false;
+    let answers = Array(questions.length).fill(null);
     let setTitle = "Bộ đề mặc định (10 câu)";
     let setMeta = "Tích vô hướng của hai vectơ - Tiết 2";
 
@@ -121,39 +123,69 @@
     }
     function initTheme() { applyTheme(localStorage.getItem('lt_theme') || 'light'); }
 
-    function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
     function renderMath(el){
       if (!el || typeof renderMathInElement !== 'function') return;
       renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false});
     }
 
+    function getStateText(q, selected) {
+      if (selected === null || selected === undefined) return {text:'Chưa chọn đáp án', color:'var(--muted)'};
+      return selected === q.correctIndex ? {text:'Bạn chọn đúng', color:'var(--ok)'} : {text:'Bạn chọn sai', color:'var(--bad)'};
+    }
+
     function render() {
       const q = questions[currentIndex];
       if (!q) return;
+      const selected = answers[currentIndex];
+      const answered = selected !== null && selected !== undefined;
+      const st = getStateText(q, selected);
+
       document.getElementById('set-title').textContent = setTitle;
       document.getElementById('set-meta').textContent = setMeta;
       document.getElementById('progress-pill').textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
       document.getElementById('question-badge').textContent = `CÂU ${currentIndex + 1}`;
-      document.getElementById('answer-state').textContent = showAnswer ? 'Đang hiện đáp án đúng' : 'Chưa hiện đáp án';
-      document.getElementById('answer-state').style.color = showAnswer ? 'var(--ok)' : 'var(--muted)';
+      document.getElementById('answer-state').textContent = st.text;
+      document.getElementById('answer-state').style.color = st.color;
       document.getElementById('question-text').innerHTML = q.question;
 
       const labels = ['A','B','C','D'];
       document.getElementById('options-list').innerHTML = q.options.map((opt, idx) => {
         const isCorrect = idx === q.correctIndex;
-        const cls = showAnswer ? (isCorrect ? 'option-card correct' : 'option-card dim') : 'option-card';
-        const badgeStyle = showAnswer && isCorrect ? 'background:#16a34a;color:#fff;border-color:#16a34a' : 'background:var(--surface);color:var(--brand);border-color:var(--line)';
+        const isSelected = selected === idx;
+        let cls = 'option-card hoverable';
+        let badgeStyle = 'background:var(--surface);color:var(--brand);border-color:var(--line)';
+        let extra = '';
+
+        if (answered) {
+          if (isCorrect) {
+            cls = 'option-card correct';
+            badgeStyle = 'background:#16a34a;color:#fff;border-color:#16a34a';
+            extra = '<span class="ml-auto text-sm font-bold" style="color:#16a34a">Đúng</span>';
+          } else if (isSelected) {
+            cls = 'option-card wrong';
+            badgeStyle = 'background:#dc2626;color:#fff;border-color:#dc2626';
+            extra = '<span class="ml-auto text-sm font-bold" style="color:#dc2626">Bạn chọn</span>';
+          } else {
+            cls = 'option-card dim';
+            badgeStyle = 'background:var(--surface);color:var(--muted);border-color:var(--line)';
+          }
+        }
+
+        const disabled = answered ? 'disabled' : '';
         return `
-          <div class="${cls} rounded-2xl p-4 sm:p-5 flex items-start gap-4">
+          <button ${disabled} onclick="selectAnswer(${idx})" class="${cls} rounded-2xl p-4 sm:p-5 flex items-start gap-4 text-left w-full" style="cursor:${answered ? 'default' : 'pointer'}">
             <div class="w-10 h-10 rounded-xl border flex items-center justify-center font-extrabold shrink-0" style="${badgeStyle}">${labels[idx]}</div>
-            <div class="text-lg sm:text-xl leading-relaxed" style="color:var(--ink)">${opt}</div>
-          </div>`;
+            <div class="text-lg sm:text-xl leading-relaxed flex-1" style="color:var(--ink)">${opt}</div>
+            ${extra}
+          </button>`;
       }).join('');
 
       const explainBox = document.getElementById('explain-box');
-      if (showAnswer) {
+      if (answered) {
         explainBox.classList.remove('hidden');
+        const ok = selected === q.correctIndex;
+        explainBox.style.borderColor = ok ? 'rgba(21,128,61,.25)' : 'rgba(220,38,38,.25)';
+        explainBox.style.background = ok ? 'rgba(21,128,61,.06)' : 'rgba(220,38,38,.06)';
         document.getElementById('correct-label').textContent = labels[q.correctIndex] || '';
         document.getElementById('explain-text').innerHTML = q.explanation || '';
         renderMath(explainBox);
@@ -161,23 +193,56 @@
         explainBox.classList.add('hidden');
       }
 
-      document.getElementById('btn-toggle-answer').innerHTML = showAnswer ? '<i class="fa-solid fa-eye-slash mr-2"></i>Ẩn đáp án' : '<i class="fa-solid fa-eye mr-2"></i>Hiện đáp án';
-
-      document.getElementById('question-nav').innerHTML = questions.map((_, i) => {
+      document.getElementById('question-nav').innerHTML = questions.map((qq, i) => {
         const active = i === currentIndex;
-        const style = active ? 'background:#2563eb;color:#fff;border-color:#2563eb' : 'background:var(--surface2);color:var(--ink);border-color:var(--line)';
+        const a = answers[i];
+        let style = 'background:var(--surface2);color:var(--muted);border-color:var(--line)'; // chưa trả lời
+        if (a !== null && a !== undefined) {
+          // đã trả lời -> xanh lá
+          style = 'background:#dcfce7;color:#166534;border-color:#86efac';
+        }
+        if (active) {
+          // đang ở câu hiện tại -> xanh dương
+          style = 'background:#2563eb;color:#fff;border-color:#2563eb';
+        }
         return `<button class="btn w-10 h-10 rounded-xl border text-sm font-bold" style="${style}" onclick="goTo(${i})">${i+1}</button>`;
       }).join('');
+
+      const retryBtn = document.getElementById('btn-toggle-answer');
+      retryBtn.style.display = answered ? 'inline-flex' : 'none';
+      retryBtn.innerHTML = '<i class="fa-solid fa-rotate-right mr-2"></i>Làm lại câu này';
 
       renderMath(document.getElementById('question-text'));
       renderMath(document.getElementById('options-list'));
     }
 
-    function goTo(i){ currentIndex = Math.max(0, Math.min(questions.length-1, i)); showAnswer = false; render(); }
-    function next(){ if (currentIndex < questions.length - 1) { currentIndex++; showAnswer = false; render(); } }
-    function prev(){ if (currentIndex > 0) { currentIndex--; showAnswer = false; render(); } }
-    function toggleAnswer(){ showAnswer = !showAnswer; render(); }
-    function reset(){ currentIndex = 0; showAnswer = false; render(); }
+    function selectAnswer(idx) {
+      if (answers[currentIndex] !== null && answers[currentIndex] !== undefined) return;
+      answers[currentIndex] = idx;
+      render();
+    }
+
+    function goTo(i){ currentIndex = Math.max(0, Math.min(questions.length-1, i)); render(); }
+    function next(){ if (currentIndex < questions.length - 1) { currentIndex++; render(); } }
+    function prev(){ if (currentIndex > 0) { currentIndex--; render(); } }
+    function shuffleQuestionOptions(qIndex) {
+      const q = questions[qIndex];
+      if (!q) return;
+      const paired = q.options.map((opt, idx) => ({ opt, idx }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.options = paired.map(p => p.opt);
+      q.correctIndex = paired.findIndex(p => p.idx === q.correctIndex);
+    }
+
+    function retryCurrent(){
+      answers[currentIndex] = null;
+      shuffleQuestionOptions(currentIndex); // đảo đáp án để tránh học thuộc
+      render();
+    }
+    function resetAll(){ answers = Array(questions.length).fill(null); currentIndex = 0; render(); }
 
     function normalizeQuestions(raw) {
       if (!Array.isArray(raw)) throw new Error('File JSON phải là một mảng câu hỏi.');
@@ -204,9 +269,10 @@
         const parsed = JSON.parse(text);
         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : null);
         questions = normalizeQuestions(arr);
+        answers = Array(questions.length).fill(null);
         setTitle = file.name.replace(/\.json$/i, '');
         setMeta = `Đã tải ${questions.length} câu từ file JSON`;
-        currentIndex = 0; showAnswer = false; render();
+        currentIndex = 0; render();
       } catch (err) {
         alert('Không đọc được file JSON: ' + err.message);
       } finally {
@@ -216,17 +282,17 @@
 
     document.getElementById('btn-next').addEventListener('click', next);
     document.getElementById('btn-prev').addEventListener('click', prev);
-    document.getElementById('btn-toggle-answer').addEventListener('click', toggleAnswer);
-    document.getElementById('btn-reset').addEventListener('click', reset);
+    document.getElementById('btn-toggle-answer').addEventListener('click', retryCurrent);
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
     document.getElementById('btn-theme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
 
     window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') prev();
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAnswer(); }
     });
 
     initTheme();
