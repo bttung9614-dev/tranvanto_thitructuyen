@@ -375,8 +375,9 @@
       <div class="flex items-center justify-between border-b border-white/10 pb-3 gap-3 flex-wrap">
         <h3 id="full-ranking-heading" class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2"><i class="fa-solid fa-list-ol text-amber-400"></i> Bảng xếp hạng đầy đủ</h3>
         <div class="flex items-center gap-2">
+          <button id="btn-leaderboard-back" onclick="app.backToLobbyFromResult()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i> Về màn hình chờ</button>
           <button onclick="app.exportCsv()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-file-csv"></i> Xuất CSV</button>
-          <button id="btn-leaderboard-reset" onclick="app.resetGame()" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-rotate-right"></i> Chơi ván mới</button>
+          <button id="btn-leaderboard-reset" onclick="app.resetGame()" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-rotate-right"></i> Ván mới (MC)</button>
         </div>
       </div>
       <div class="overflow-x-auto">
@@ -926,6 +927,12 @@
 
     if (room.status === "finished") {
       stopBotSimulation();
+      // Nếu là người vào mới (chưa chọn đội/vai trò) thì không ép vào bảng tổng kết của ván cũ
+      if (!state.role && !state.selectedTeamId) {
+        showOnlySection("view-team-select");
+        renderTeamSelectView();
+        return;
+      }
       showOnlySection("view-leaderboard");
       renderLeaderboardView();
       if (!state.confettiPlayed) { state.confettiPlayed = true; playSound("win"); launchConfetti(); }
@@ -1617,6 +1624,18 @@
       }
       // auto save history snapshot locally for convenience
       saveLocal("tt_last_result_"+state.roomCode, { roomCode:state.roomCode, finishedAt:Date.now(), teams:getOrderedTeamsList() });
+    },
+
+    backToLobbyFromResult() {
+      // Học sinh/thiết bị chỉ quay về màn hình chọn đội, KHÔNG reset phòng
+      state.role = null;
+      state.selectedTeamId = null;
+      state.isAnsweringLocked = false;
+      lastRenderedQuestionIndex = -1;
+      persistResume();
+      showOnlySection("view-team-select");
+      renderTeamSelectView();
+      showToast("Bạn đã quay về màn hình chờ. Chờ MC mở ván mới.", "info");
     },
 
     resetGame() {
