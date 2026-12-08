@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện tập - Khởi động</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root{--bg:#f4f7fb;--surface:#ffffff;--surface2:#f7f9fc;--ink:#111827;--muted:#475569;--line:#dbe3ee;--brand:#2563eb;--ok:#15803d;--bad:#dc2626;}
+    html[data-theme="dark"]{--bg:#0b1220;--surface:#141d2f;--surface2:#1a2540;--ink:#f5f8ff;--muted:#c3d0e2;--line:#2a3852;--brand:#60a5fa;--ok:#4ade80;--bad:#f87171;}
+    html,body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;margin:0;}
+    .panel{background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.06);}
+    .soft-input{background:var(--surface);border:1px solid var(--line);color:var(--ink);}
+    .soft-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+    .option-card{background:var(--surface2);border:1px solid var(--line);transition:all .15s ease;}
+    .option-card.correct{border-color:var(--ok);background:rgba(21,128,61,.10);}
+    .option-card.dim{opacity:.45;}
+    .katex{font-size:1.1em;}
+    .btn{transition:transform .08s ease, background-color .15s ease;}
+    .btn:active{transform:translateY(1px);}
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-40 px-4 py-3" style="background:color-mix(in srgb, var(--surface) 94%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#2563eb,#0ea5a6);"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <div>
+          <h1 class="font-extrabold text-lg sm:text-xl tracking-tight" style="color:var(--ink)">Luyện tập - Đội nào nhanh hơn?</h1>
+          <p class="text-xs" style="color:var(--muted)">Chế độ chiếu câu hỏi • Học sinh giơ đáp án</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="btn px-3 py-2 rounded-xl text-sm font-semibold border flex items-center gap-1.5" style="background:var(--surface2);border-color:var(--line);color:var(--ink)" title="Chuyển sang giao diện thi"><i class="fa-solid fa-display"></i><span class="hidden sm:inline">Giao diện Thi</span></a>
+        <label class="btn cursor-pointer px-3 py-2 rounded-xl text-sm font-semibold border" style="background:var(--surface2);border-color:var(--line);color:var(--ink)">
+          <i class="fa-solid fa-file-arrow-up mr-1.5"></i>Chọn file JSON
+          <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btn-theme" class="btn w-10 h-10 rounded-xl border flex items-center justify-center" style="background:var(--surface2);border-color:var(--line);color:var(--ink)" title="Đổi sáng/tối"><i id="theme-icon" class="fa-solid fa-moon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-5">
+    <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--muted)">Bộ đề đang dùng</p>
+        <h2 id="set-title" class="font-bold text-lg sm:text-xl" style="color:var(--ink)">Bộ đề mặc định (10 câu)</h2>
+        <p id="set-meta" class="text-sm mt-1" style="color:var(--muted)">Tích vô hướng của hai vectơ - Tiết 2</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="progress-pill" class="px-3 py-1.5 rounded-full text-sm font-semibold" style="background:var(--surface2);border:1px solid var(--line);color:var(--ink)">Câu 1 / 10</span>
+        <button id="btn-reset" class="btn px-3 py-2 rounded-xl text-sm font-semibold border" style="background:var(--surface2);border-color:var(--line);color:var(--ink)"><i class="fa-solid fa-rotate-left mr-1.5"></i>Làm lại</button>
+      </div>
+    </div>
+
+    <section class="panel rounded-3xl p-5 sm:p-8 space-y-6 min-h-[420px]">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <span id="question-badge" class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold" style="background:rgba(37,99,235,.10);color:var(--brand);border:1px solid rgba(37,99,235,.18)">CÂU 1</span>
+        <span id="answer-state" class="text-sm font-semibold" style="color:var(--muted)">Chưa hiện đáp án</span>
+      </div>
+
+      <div id="question-text" class="font-bold text-2xl sm:text-3xl leading-relaxed" style="color:var(--ink);line-height:1.5"></div>
+
+      <div id="options-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div id="explain-box" class="hidden rounded-2xl p-4 border" style="border-color:rgba(21,128,61,.25);background:rgba(21,128,61,.06);">
+        <p class="font-bold text-sm mb-1" style="color:var(--ok)"><i class="fa-solid fa-circle-check mr-1.5"></i>Đáp án đúng: <span id="correct-label"></span></p>
+        <p id="explain-text" class="text-sm" style="color:var(--ink)"></p>
+      </div>
+    </section>
+
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button id="btn-prev" class="btn px-4 py-3 rounded-xl font-semibold border" style="background:var(--surface2);border-color:var(--line);color:var(--ink)"><i class="fa-solid fa-arrow-left mr-2"></i>Câu trước</button>
+        <button id="btn-next" class="btn px-4 py-3 rounded-xl font-semibold text-white" style="background:#2563eb"><span>Câu tiếp</span><i class="fa-solid fa-arrow-right ml-2"></i></button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-answer" class="btn px-5 py-3 rounded-xl font-bold border" style="background:#ecfdf5;border-color:#a7f3d0;color:#166534"><i class="fa-solid fa-eye mr-2"></i>Hiện đáp án</button>
+      </div>
+    </div>
+
+    <div class="panel rounded-2xl p-4">
+      <p class="text-xs font-semibold mb-3" style="color:var(--muted)">Danh sách câu hỏi (bấm để nhảy nhanh)</p>
+      <div id="question-nav" class="flex flex-wrap gap-2"></div>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_QUESTIONS = [
+      { id: 1, question: "Cho hai vectơ $\\vec{a}$ và $\\vec{b}$ đều khác vectơ $\\vec{0}$. Khẳng định nào sau đây đúng?", options: ["$\\vec{a}\\cdot\\vec{b} = -|\\vec{a}|\\cdot|\\vec{b}|$","$\\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|\\cdot\\cos(\\vec{a},\\vec{b})$","$\\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|$","$\\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|\\cdot\\sin(\\vec{a},\\vec{b})$"], correctIndex: 1, explanation: "Theo định nghĩa: $\\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|\\cdot\\cos(\\vec{a},\\vec{b})$." },
+      { id: 2, question: "Cho hai vectơ $\\vec{a}$ và $\\vec{b}$ khác $\\vec{0}$. Xác định góc $\\alpha$ giữa hai vectơ $\\vec{a}$ và $\\vec{b}$ khi $\\vec{a}\\cdot\\vec{b} = -|\\vec{a}|\\cdot|\\vec{b}|$.", options: ["$\\alpha = 180^\\circ$","$\\alpha = 0^\\circ$","$\\alpha = 90^\\circ$","$\\alpha = 45^\\circ$"], correctIndex: 0, explanation: "Vì $\\cos\\alpha=-1$ nên $\\alpha=180^\\circ$." },
+      { id: 3, question: "Cho hai vectơ $\\vec{a}$ và $\\vec{b}$ thỏa mãn $|\\vec{a}| = 3$, $|\\vec{b}| = 2$ và $\\vec{a}\\cdot\\vec{b} = -3$. Xác định góc $\\alpha$ giữa hai vectơ $\\vec{a}$ và $\\vec{b}$.", options: ["$\\alpha = 30^\\circ$","$\\alpha = 45^\\circ$","$\\alpha = 60^\\circ$","$\\alpha = 120^\\circ$"], correctIndex: 3, explanation: "$\\cos\\alpha = -3/(3\\cdot2) = -1/2 \\Rightarrow \\alpha=120^\\circ$." },
+      { id: 4, question: "Cho tam giác đều $ABC$ có cạnh bằng $a$. Tính tích vô hướng $\\vec{AB}\\cdot\\vec{AC}$.", options: ["$\\vec{AB}\\cdot\\vec{AC} = 2a^2$","$\\vec{AB}\\cdot\\vec{AC} = -\\dfrac{a^2\\sqrt{3}}{2}$","$\\vec{AB}\\cdot\\vec{AC} = -\\dfrac{a^2}{2}$","$\\vec{AB}\\cdot\\vec{AC} = \\dfrac{a^2}{2}$"], correctIndex: 3, explanation: "$a\\cdot a\\cdot \\cos60^\\circ = a^2/2$." },
+      { id: 5, question: "Cho $\\vec{a}$ và $\\vec{b}$ là hai vectơ cùng hướng và đều khác vectơ $\\vec{0}$. Mệnh đề nào sau đây đúng?", options: ["$\\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|$","$\\vec{a}\\cdot\\vec{b} = 0$","$\\vec{a}\\cdot\\vec{b} = -1$","$\\vec{a}\\cdot\\vec{b} = -|\\vec{a}|\\cdot|\\vec{b}|$"], correctIndex: 0, explanation: "Cùng hướng nên góc bằng $0^\\circ$." },
+      { id: 6, question: "Tam giác $ABC$ vuông tại $A$ và có góc $\\hat{B} = 50^\\circ$. Hệ thức nào sau đây là <b>sai</b>?", options: ["$(\\vec{AB},\\vec{BC}) = 130^\\circ$","$(\\vec{BC},\\vec{AC}) = 40^\\circ$","$(\\vec{AB},\\vec{CB}) = 50^\\circ$","$(\\vec{AC},\\vec{CB}) = 120^\\circ$"], correctIndex: 3, explanation: "$(\\vec{AC},\\vec{CB})=140^\\circ$ nên đáp án 120° là sai." },
+      { id: 7, question: "Cho hình vuông $ABCD$, tính $\\cos(\\vec{AB},\\vec{CA})$.", options: ["$\\dfrac{1}{2}$","$-\\dfrac{1}{2}$","$\\dfrac{\\sqrt{2}}{2}$","$-\\dfrac{\\sqrt{2}}{2}$"], correctIndex: 3, explanation: "Góc $135^\\circ$, cos bằng $-\\sqrt{2}/2$." },
+      { id: 8, question: "Cho tam giác $ABC$ vuông cân tại $A$ có $BC = a\\sqrt{2}$. Tính $\\vec{CA}\\cdot\\vec{CB}$.", options: ["$\\vec{CA}\\cdot\\vec{CB} = a^2$","$\\vec{CA}\\cdot\\vec{CB} = a$","$\\vec{CA}\\cdot\\vec{CB} = \\dfrac{a\\sqrt{2}}{2}$","$\\vec{CA}\\cdot\\vec{CB} = a\\sqrt{2}$"], correctIndex: 0, explanation: "$a\\cdot a\\sqrt{2}\\cdot\\cos45^\\circ=a^2$." },
+      { id: 9, question: "Cho hình vuông $ABCD$ có cạnh $a$. Tính $\\vec{AB}\\cdot\\vec{AD}$.", options: ["$0$","$a$","$\\dfrac{a^2}{2}$","$a^2$"], correctIndex: 0, explanation: "Hai vectơ vuông góc nên tích vô hướng bằng 0." },
+      { id: 10, question: "Cho hình vuông $ABCD$ có cạnh bằng $a$. Khi đó $\\vec{BA}\\cdot\\vec{CA}$ bằng:", options: ["$a^2\\sqrt{2}$","$a^2$","$-a^2$","$-a^2\\sqrt{2}$"], correctIndex: 1, explanation: "$a\\cdot a\\sqrt{2}\\cdot\\cos45^\\circ=a^2$." }
+    ];
+
+    let questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+    let currentIndex = 0;
+    let showAnswer = false;
+    let setTitle = "Bộ đề mặc định (10 câu)";
+    let setMeta = "Tích vô hướng của hai vectơ - Tiết 2";
+
+    function applyTheme(theme) {
+      const t = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('lt_theme', t);
+      document.getElementById('theme-icon').className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    function initTheme() { applyTheme(localStorage.getItem('lt_theme') || 'light'); }
+
+    function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function renderMath(el){
+      if (!el || typeof renderMathInElement !== 'function') return;
+      renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false});
+    }
+
+    function render() {
+      const q = questions[currentIndex];
+      if (!q) return;
+      document.getElementById('set-title').textContent = setTitle;
+      document.getElementById('set-meta').textContent = setMeta;
+      document.getElementById('progress-pill').textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+      document.getElementById('question-badge').textContent = `CÂU ${currentIndex + 1}`;
+      document.getElementById('answer-state').textContent = showAnswer ? 'Đang hiện đáp án đúng' : 'Chưa hiện đáp án';
+      document.getElementById('answer-state').style.color = showAnswer ? 'var(--ok)' : 'var(--muted)';
+      document.getElementById('question-text').innerHTML = q.question;
+
+      const labels = ['A','B','C','D'];
+      document.getElementById('options-list').innerHTML = q.options.map((opt, idx) => {
+        const isCorrect = idx === q.correctIndex;
+        const cls = showAnswer ? (isCorrect ? 'option-card correct' : 'option-card dim') : 'option-card';
+        const badgeStyle = showAnswer && isCorrect ? 'background:#16a34a;color:#fff;border-color:#16a34a' : 'background:var(--surface);color:var(--brand);border-color:var(--line)';
+        return `
+          <div class="${cls} rounded-2xl p-4 sm:p-5 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl border flex items-center justify-center font-extrabold shrink-0" style="${badgeStyle}">${labels[idx]}</div>
+            <div class="text-lg sm:text-xl leading-relaxed" style="color:var(--ink)">${opt}</div>
+          </div>`;
+      }).join('');
+
+      const explainBox = document.getElementById('explain-box');
+      if (showAnswer) {
+        explainBox.classList.remove('hidden');
+        document.getElementById('correct-label').textContent = labels[q.correctIndex] || '';
+        document.getElementById('explain-text').innerHTML = q.explanation || '';
+        renderMath(explainBox);
+      } else {
+        explainBox.classList.add('hidden');
+      }
+
+      document.getElementById('btn-toggle-answer').innerHTML = showAnswer ? '<i class="fa-solid fa-eye-slash mr-2"></i>Ẩn đáp án' : '<i class="fa-solid fa-eye mr-2"></i>Hiện đáp án';
+
+      document.getElementById('question-nav').innerHTML = questions.map((_, i) => {
+        const active = i === currentIndex;
+        const style = active ? 'background:#2563eb;color:#fff;border-color:#2563eb' : 'background:var(--surface2);color:var(--ink);border-color:var(--line)';
+        return `<button class="btn w-10 h-10 rounded-xl border text-sm font-bold" style="${style}" onclick="goTo(${i})">${i+1}</button>`;
+      }).join('');
+
+      renderMath(document.getElementById('question-text'));
+      renderMath(document.getElementById('options-list'));
+    }
+
+    function goTo(i){ currentIndex = Math.max(0, Math.min(questions.length-1, i)); showAnswer = false; render(); }
+    function next(){ if (currentIndex < questions.length - 1) { currentIndex++; showAnswer = false; render(); } }
+    function prev(){ if (currentIndex > 0) { currentIndex--; showAnswer = false; render(); } }
+    function toggleAnswer(){ showAnswer = !showAnswer; render(); }
+    function reset(){ currentIndex = 0; showAnswer = false; render(); }
+
+    function normalizeQuestions(raw) {
+      if (!Array.isArray(raw)) throw new Error('File JSON phải là một mảng câu hỏi.');
+      const cleaned = raw.map((q, i) => ({
+        id: q.id ?? (i+1),
+        question: String(q.question || '').trim(),
+        options: Array.isArray(q.options) ? q.options.map(o => String(o)) : [],
+        correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
+        explanation: String(q.explanation || '')
+      }));
+      cleaned.forEach((q,i)=>{
+        if(!q.question) throw new Error(`Câu ${i+1} thiếu question`);
+        if(q.options.length < 2) throw new Error(`Câu ${i+1} cần ít nhất 2 đáp án`);
+        if(q.correctIndex < 0 || q.correctIndex >= q.options.length) throw new Error(`Câu ${i+1} có correctIndex không hợp lệ`);
+      });
+      return cleaned;
+    }
+
+    document.getElementById('json-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : null);
+        questions = normalizeQuestions(arr);
+        setTitle = file.name.replace(/\.json$/i, '');
+        setMeta = `Đã tải ${questions.length} câu từ file JSON`;
+        currentIndex = 0; showAnswer = false; render();
+      } catch (err) {
+        alert('Không đọc được file JSON: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', next);
+    document.getElementById('btn-prev').addEventListener('click', prev);
+    document.getElementById('btn-toggle-answer').addEventListener('click', toggleAnswer);
+    document.getElementById('btn-reset').addEventListener('click', reset);
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAnswer(); }
+    });
+
+    initTheme();
+    render();
+  </script>
+</body>
+</html>
